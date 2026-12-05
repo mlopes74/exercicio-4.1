@@ -14,6 +14,11 @@ class TarefaIn(BaseModel):
     titulo: str
 
 
+class TarefaUpdate(BaseModel):
+    titulo: str
+    concluida: bool
+
+
 class Tarefa(BaseModel):
     id: int
     titulo: str
@@ -49,3 +54,11 @@ def listar_tarefas() -> list[dict]:
 @app.get("/tarefas/{tarefa_id}", response_model=Tarefa)
 def obter_tarefa(tarefa_id: int) -> dict:
     return _buscar(tarefa_id)
+
+
+@app.put("/tarefas/{tarefa_id}", response_model=Tarefa)
+def atualizar_tarefa(tarefa_id: int, dados: TarefaUpdate) -> dict:
+    tarefa = _buscar(tarefa_id)
+    tarefa["titulo"] = dados.titulo
+    tarefa["concluida"] = dados.concluida
+    return tarefa

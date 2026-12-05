@@ -1,6 +1,6 @@
 """API REST de tarefas (TODO list) - Exercício 4.1."""
 
-from fastapi import FastAPI, status
+from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel
 
 app = FastAPI(title="API de Tarefas", version="1.0.0")
@@ -32,3 +32,20 @@ def criar_tarefa(dados: TarefaIn) -> dict:
     _tarefas[_proximo_id] = tarefa
     _proximo_id += 1
     return tarefa
+
+
+def _buscar(tarefa_id: int) -> dict:
+    tarefa = _tarefas.get(tarefa_id)
+    if tarefa is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tarefa não encontrada")
+    return tarefa
+
+
+@app.get("/tarefas", response_model=list[Tarefa])
+def listar_tarefas() -> list[dict]:
+    return list(_tarefas.values())
+
+
+@app.get("/tarefas/{tarefa_id}", response_model=Tarefa)
+def obter_tarefa(tarefa_id: int) -> dict:
+    return _buscar(tarefa_id)
